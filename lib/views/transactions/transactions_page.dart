@@ -10,6 +10,8 @@ import '../home/components/transaction_detail_sheet.dart';
 import '../home/components/transaction_form_sheet.dart';
 import '../home/components/transaction_tile.dart';
 import 'components/transaction_category_filter_sheet.dart';
+import 'components/transaction_date_filter_sheet.dart';
+import 'date_range_preset.dart';
 import 'transactions_controller.dart';
 
 class TransactionsPage extends ConsumerStatefulWidget {
@@ -24,14 +26,17 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   final _scrollController = ScrollController();
   late final TransactionsController _transactions;
   CategoryResponse? _category;
-  DateTimeRange? _dateRange;
+  DateRangePreset? _datePreset;
+  DateTimeRange? _customDateRange;
   var _isSearching = false;
+
+  bool get _hasDateFilter => _datePreset != null || _customDateRange != null;
 
   bool get _hasActiveFilters =>
       _isSearching ||
       _transactions.isSearching ||
       _category != null ||
-      _dateRange != null;
+      _hasDateFilter;
 
   @override
   void initState() {
@@ -62,12 +67,25 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     }
   }
 
-  Future<void> _applyFilters() {
-    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  Future<void> _reload({bool keepVisible = false}) {
     return _transactions.setFilters(
       categoryId: _category?.id,
-      dateRange: _dateRange,
+      dateRange: _datePreset?.range(DateTime.now()) ?? _customDateRange,
+      keepVisible: keepVisible,
     );
+  }
+
+  Future<void> _applyFilters() {
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    return _reload();
+  }
+
+  void _clearDateFilter() {
+    setState(() {
+      _datePreset = null;
+      _customDateRange = null;
+    });
+    _applyFilters();
   }
 
   void _search(String query) {
@@ -81,12 +99,13 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 
   void _resetFilters() {
-    final hadApiFilters = _category != null || _dateRange != null;
+    final hadApiFilters = _category != null || _hasDateFilter;
     FocusScope.of(context).unfocus();
     setState(() {
       _isSearching = false;
       _category = null;
-      _dateRange = null;
+      _datePreset = null;
+      _customDateRange = null;
     });
     _clearSearch();
     if (hadApiFilters) _applyFilters();
@@ -170,16 +189,40 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 
   Future<void> _chooseDates() async {
+    final result = await showModalBottomSheet<TransactionDateFilterResult>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => TransactionDateFilterSheet(
+        selectedPreset: _datePreset,
+        hasCustomRange: _customDateRange != null,
+      ),
+    );
+    if (!mounted || result == null) return;
+    if (result.isCustom) return _chooseCustomDates();
+    final preset = result.preset;
+    if (preset == null) return _clearDateFilter();
+    setState(() {
+      _datePreset = preset;
+      _customDateRange = null;
+    });
+    await _applyFilters();
+  }
+
+  Future<void> _chooseCustomDates() async {
     final now = DateTime.now();
     final range = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 10, 12, 31),
-      initialDateRange: _dateRange,
+      initialDateRange: _datePreset?.range(now) ?? _customDateRange,
       helpText: 'Filter by transaction date',
     );
     if (!mounted || range == null) return;
-    setState(() => _dateRange = range);
+    setState(() {
+      _datePreset = null;
+      _customDateRange = range;
+    });
     await _applyFilters();
   }
 
@@ -193,19 +236,25 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     if (!mounted || result == null) return;
     switch (result) {
       case .deleted:
-        await _transactions.refresh();
+        await _reload();
       case .edit:
         await showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
           showDragHandle: false,
           enableDrag: false,
-          builder: (_) => TransactionFormSheet(
-            transaction: transaction,
-            onSaved: _transactions.refresh,
-          ),
+          builder: (_) =>
+              TransactionFormSheet(transaction: transaction, onSaved: _reload),
         );
     }
+  }
+
+  String get _dateFilterLabel {
+    if (_datePreset case final preset?) return preset.label;
+    if (_customDateRange case final range?) {
+      return '${formatDate(range.start)} – ${formatDate(range.end)}';
+    }
+    return 'All dates';
   }
 
   Widget _buildFilters() {
@@ -233,22 +282,13 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
         InputChip(
           showCheckmark: false,
           avatar: Icon(
-            _dateRange != null ? Icons.date_range : Icons.date_range_outlined,
+            _hasDateFilter ? Icons.date_range : Icons.date_range_outlined,
             size: 18,
           ),
-          label: Text(
-            _dateRange == null
-                ? 'All dates'
-                : '${formatDate(_dateRange!.start)} – ${formatDate(_dateRange!.end)}',
-          ),
-          selected: _dateRange != null,
+          label: Text(_dateFilterLabel),
+          selected: _hasDateFilter,
           onPressed: _chooseDates,
-          onDeleted: _dateRange == null
-              ? null
-              : () {
-                  setState(() => _dateRange = null);
-                  _applyFilters();
-                },
+          onDeleted: _hasDateFilter ? _clearDateFilter : null,
           deleteButtonTooltipMessage: 'Clear date filter',
         ),
       ],
@@ -281,7 +321,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     }
     if (isEmpty) {
       return Text(
-        _transactions.isSearching || _category != null || _dateRange != null
+        _transactions.isSearching || _category != null || _hasDateFilter
             ? 'No transactions match your filters.'
             : 'No transactions yet.',
         textAlign: .center,
@@ -299,7 +339,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     // paging when a local search has no matches in the pages loaded so far.
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadNearEnd());
     return RefreshIndicator(
-      onRefresh: () => _transactions.refresh(keepVisible: true),
+      onRefresh: () => _reload(keepVisible: true),
       child: ListView.builder(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
@@ -333,9 +373,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                     header: true,
                     child: Text(
                       formatMonthYear(date),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),

@@ -72,10 +72,14 @@ class TransactionsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setFilters({int? categoryId, DateTimeRange? dateRange}) {
+  Future<void> setFilters({
+    int? categoryId,
+    DateTimeRange? dateRange,
+    bool keepVisible = false,
+  }) {
     _categoryId = categoryId;
     _dateRange = dateRange;
-    return refresh();
+    return refresh(keepVisible: keepVisible);
   }
 
   Future<void> refresh({bool keepVisible = false}) {
