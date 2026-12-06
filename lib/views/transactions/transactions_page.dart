@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/components/header_text.dart';
 import '../../shared/models/wiwit_api/categories/category_response.dart';
+import '../../shared/models/wiwit_api/tags/tag_response.dart';
 import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../shared/providers/chopper_provider.dart';
 import '../../shared/utils/format_utils.dart';
@@ -11,6 +12,7 @@ import '../home/components/transaction_form_sheet.dart';
 import '../home/components/transaction_tile.dart';
 import 'components/transaction_category_filter_sheet.dart';
 import 'components/transaction_date_filter_sheet.dart';
+import 'components/transaction_tag_filter_sheet.dart';
 import 'date_range_preset.dart';
 import 'transactions_controller.dart';
 
@@ -26,17 +28,20 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   final _scrollController = ScrollController();
   late final TransactionsController _transactions;
   CategoryResponse? _category;
+  var _tags = const <TagResponse>[];
   DateRangePreset? _datePreset;
   DateTimeRange? _customDateRange;
   var _isSearching = false;
 
   bool get _hasDateFilter => _datePreset != null || _customDateRange != null;
 
+  bool get _hasTagFilter => _tags.isNotEmpty;
+
+  bool get _hasApiFilters =>
+      _category != null || _hasTagFilter || _hasDateFilter;
+
   bool get _hasActiveFilters =>
-      _isSearching ||
-      _transactions.isSearching ||
-      _category != null ||
-      _hasDateFilter;
+      _isSearching || _transactions.isSearching || _hasApiFilters;
 
   @override
   void initState() {
@@ -70,6 +75,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   Future<void> _reload({bool keepVisible = false}) {
     return _transactions.setFilters(
       categoryId: _category?.id,
+      tagIds: _tags.map((tag) => tag.id).toList(growable: false),
       dateRange: _datePreset?.range(DateTime.now()) ?? _customDateRange,
       keepVisible: keepVisible,
     );
@@ -88,6 +94,11 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     _applyFilters();
   }
 
+  void _clearTagFilter() {
+    setState(() => _tags = const []);
+    _applyFilters();
+  }
+
   void _search(String query) {
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     _transactions.search(query);
@@ -99,11 +110,12 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 
   void _resetFilters() {
-    final hadApiFilters = _category != null || _hasDateFilter;
+    final hadApiFilters = _hasApiFilters;
     FocusScope.of(context).unfocus();
     setState(() {
       _isSearching = false;
       _category = null;
+      _tags = const [];
       _datePreset = null;
       _customDateRange = null;
     });
@@ -188,6 +200,23 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     await _applyFilters();
   }
 
+  Future<void> _chooseTags() async {
+    final result = await showModalBottomSheet<List<TagResponse>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      builder: (_) => TransactionTagFilterSheet(
+        selectedIds: _tags.map((tag) => tag.id).toSet(),
+      ),
+    );
+    if (!mounted || result == null) return;
+    setState(() => _tags = result);
+    await _applyFilters();
+  }
+
   Future<void> _chooseDates() async {
     final result = await showModalBottomSheet<TransactionDateFilterResult>(
       context: context,
@@ -249,6 +278,12 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     }
   }
 
+  String get _tagFilterLabel => switch (_tags) {
+    [] => 'All tags',
+    [final tag] => tag.name,
+    _ => '${_tags.length} tags',
+  };
+
   String get _dateFilterLabel {
     if (_datePreset case final preset?) return preset.label;
     if (_customDateRange case final range?) {
@@ -258,40 +293,55 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 
   Widget _buildFilters() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        InputChip(
-          showCheckmark: false,
-          avatar: Icon(
-            _category != null ? Icons.label : Icons.label_outline,
-            size: 18,
+    return SingleChildScrollView(
+      scrollDirection: .horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        spacing: 8,
+        children: [
+          InputChip(
+            showCheckmark: false,
+            avatar: Icon(
+              _category != null ? Icons.label : Icons.label_outline,
+              size: 18,
+            ),
+            label: Text(_category?.name ?? 'All categories'),
+            selected: _category != null,
+            onPressed: _chooseCategory,
+            onDeleted: _category == null
+                ? null
+                : () {
+                    setState(() => _category = null);
+                    _applyFilters();
+                  },
+            deleteButtonTooltipMessage: 'Clear category filter',
           ),
-          label: Text(_category?.name ?? 'All categories'),
-          selected: _category != null,
-          onPressed: _chooseCategory,
-          onDeleted: _category == null
-              ? null
-              : () {
-                  setState(() => _category = null);
-                  _applyFilters();
-                },
-          deleteButtonTooltipMessage: 'Clear category filter',
-        ),
-        InputChip(
-          showCheckmark: false,
-          avatar: Icon(
-            _hasDateFilter ? Icons.date_range : Icons.date_range_outlined,
-            size: 18,
+          InputChip(
+            showCheckmark: false,
+            avatar: Icon(
+              _hasTagFilter ? Icons.sell : Icons.sell_outlined,
+              size: 18,
+            ),
+            label: Text(_tagFilterLabel),
+            selected: _hasTagFilter,
+            onPressed: _chooseTags,
+            onDeleted: _hasTagFilter ? _clearTagFilter : null,
+            deleteButtonTooltipMessage: 'Clear tag filter',
           ),
-          label: Text(_dateFilterLabel),
-          selected: _hasDateFilter,
-          onPressed: _chooseDates,
-          onDeleted: _hasDateFilter ? _clearDateFilter : null,
-          deleteButtonTooltipMessage: 'Clear date filter',
-        ),
-      ],
+          InputChip(
+            showCheckmark: false,
+            avatar: Icon(
+              _hasDateFilter ? Icons.date_range : Icons.date_range_outlined,
+              size: 18,
+            ),
+            label: Text(_dateFilterLabel),
+            selected: _hasDateFilter,
+            onPressed: _chooseDates,
+            onDeleted: _hasDateFilter ? _clearDateFilter : null,
+            deleteButtonTooltipMessage: 'Clear date filter',
+          ),
+        ],
+      ),
     );
   }
 
@@ -321,7 +371,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     }
     if (isEmpty) {
       return Text(
-        _transactions.isSearching || _category != null || _hasDateFilter
+        _transactions.isSearching || _hasApiFilters
             ? 'No transactions match your filters.'
             : 'No transactions yet.',
         textAlign: .center,
@@ -402,12 +452,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             crossAxisAlignment: .stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [_buildHeader(), _buildFilters()],
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: _buildHeader(),
               ),
+              _buildFilters(),
               Expanded(
                 child: ListenableBuilder(
                   listenable: _transactions,

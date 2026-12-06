@@ -24,6 +24,7 @@ final class _$TransactionService extends TransactionService {
     int? perPage,
     String? type,
     int? categoryId,
+    List<int>? tagIds,
     DateTime? dateFrom,
     DateTime? dateTo,
   }) async {
@@ -33,6 +34,7 @@ final class _$TransactionService extends TransactionService {
       'per_page': perPage,
       'type': type,
       'category_id': categoryId,
+      'tag_ids': tagIds,
       'date_from': dateFrom,
       'date_to': dateTo,
     };
@@ -41,6 +43,7 @@ final class _$TransactionService extends TransactionService {
       $url,
       client.baseUrl,
       parameters: $params,
+      listFormat: ListFormat.brackets,
       dateFormat: DateFormat.date,
     );
     final Response<TransactionListResponse> $response = await client

@@ -31,6 +31,9 @@ class TransactionsController extends ChangeNotifier {
   /// Specifies category filters.
   int? _categoryId;
 
+  /// Specifies tag filters.
+  var _tagIds = const <int>[];
+
   /// Specifies period duration.
   DateTimeRange? _dateRange;
 
@@ -74,10 +77,12 @@ class TransactionsController extends ChangeNotifier {
 
   Future<void> setFilters({
     int? categoryId,
+    List<int> tagIds = const [],
     DateTimeRange? dateRange,
     bool keepVisible = false,
   }) {
     _categoryId = categoryId;
+    _tagIds = tagIds;
     _dateRange = dateRange;
     return refresh(keepVisible: keepVisible);
   }
@@ -108,6 +113,7 @@ class TransactionsController extends ChangeNotifier {
         page: _nextPage,
         perPage: _perPage,
         categoryId: _categoryId,
+        tagIds: _tagIds.isEmpty ? null : _tagIds,
         dateFrom: _dateRange?.start,
         dateTo: _dateRange?.end,
       );

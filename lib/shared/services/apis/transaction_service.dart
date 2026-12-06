@@ -11,12 +11,13 @@ abstract class TransactionService extends ChopperService {
   static TransactionService create([ChopperClient? client]) =>
       _$TransactionService(client);
 
-  @GET(dateFormat: .date)
+  @GET(dateFormat: .date, listFormat: .brackets)
   Future<TransactionListResponse> getTransactions({
     @Query() int? page,
     @Query('per_page') int? perPage,
     @Query() String? type,
     @Query('category_id') int? categoryId,
+    @Query('tag_ids') List<int>? tagIds,
     @Query('date_from') DateTime? dateFrom,
     @Query('date_to') DateTime? dateTo,
   });
