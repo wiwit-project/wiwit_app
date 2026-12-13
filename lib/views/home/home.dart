@@ -14,7 +14,7 @@ import '../transactions/transactions_page.dart';
 import 'components/finance_overview_widget.dart';
 import 'components/home_header.dart';
 import 'components/transaction_detail_sheet.dart';
-import 'components/transaction_form_sheet.dart';
+import '../transactions/transaction_form_page.dart';
 import 'components/transaction_tile.dart';
 
 /// The states the recent transactions list can be in.
@@ -201,15 +201,10 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
   }
 
   void _showTransactionForm({TransactionResponse? transaction}) {
-    showModalBottomSheet<void>(
+    showTransactionFormPage(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      enableDrag: false,
-      builder: (_) => TransactionFormSheet(
-        transaction: transaction,
-        onSaved: _refreshTransactions,
-      ),
+      transaction: transaction,
+      onSaved: _refreshTransactions,
     );
   }
 

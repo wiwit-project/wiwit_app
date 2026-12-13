@@ -6,24 +6,40 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
-import '../../../shared/components/confirm_dialog.dart';
-import '../../../shared/models/wiwit_api/categories/category_response.dart';
-import '../../../shared/models/wiwit_api/enums.dart';
-import '../../../shared/models/wiwit_api/problem_details.dart';
-import '../../../shared/models/wiwit_api/tags/tag_response.dart';
-import '../../../shared/models/wiwit_api/transactions/add_transaction_request.dart';
-import '../../../shared/models/wiwit_api/transactions/transaction_response.dart';
-import '../../../shared/providers/chopper_provider.dart';
-import '../../../shared/utils/tag_service_utils.dart';
-import '../../../shared/utils/format_utils.dart';
-import '../../../shared/utils/tag_color_utils.dart';
-import 'category_picker_sheet.dart';
-import 'section_label.dart';
-import 'tag_picker_sheet.dart';
+import '../../shared/components/confirm_dialog.dart';
+import '../../shared/components/header_text.dart';
+import '../../shared/models/wiwit_api/categories/category_response.dart';
+import '../../shared/models/wiwit_api/enums.dart';
+import '../../shared/models/wiwit_api/problem_details.dart';
+import '../../shared/models/wiwit_api/tags/tag_response.dart';
+import '../../shared/models/wiwit_api/transactions/add_transaction_request.dart';
+import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
+import '../../shared/providers/chopper_provider.dart';
+import '../../shared/utils/tag_service_utils.dart';
+import '../../shared/utils/format_utils.dart';
+import '../../shared/utils/tag_color_utils.dart';
+import '../home/components/category_picker_sheet.dart';
+import '../home/components/section_label.dart';
+import '../home/components/tag_picker_sheet.dart';
+
+/// Opens the create/edit transaction page.
+Future<void> showTransactionFormPage({
+  required BuildContext context,
+  required VoidCallback onSaved,
+  TransactionResponse? transaction,
+}) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) =>
+          TransactionFormPage(transaction: transaction, onSaved: onSaved),
+    ),
+  );
+}
 
 /// The UI for adding or editing a [transaction] record
-class TransactionFormSheet extends ConsumerStatefulWidget {
-  const TransactionFormSheet({
+class TransactionFormPage extends ConsumerStatefulWidget {
+  const TransactionFormPage({
     super.key,
     required this.onSaved,
     this.transaction,
@@ -35,11 +51,11 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
   final TransactionResponse? transaction;
 
   @override
-  ConsumerState<TransactionFormSheet> createState() =>
-      _TransactionFormSheetState();
+  ConsumerState<TransactionFormPage> createState() =>
+      _TransactionFormPageState();
 }
 
-class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
+class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   /// How many top categories to show
   static const _topCategoryCount = 3;
 
@@ -87,7 +103,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
 
     if (transaction == null) return;
 
-    // Editing starts from what is already there, so the sheet reads as the
+    // Editing starts from what is already there, so the page reads as the
     // record itself rather than a blank form.
     _titleController.text = transaction.title;
     _amountController.text = formatAmount(_initialAmountInCents);
@@ -196,7 +212,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
 
     setState(() {
       if (picked != null) {
-        // A category created inside the sheet is not in the list we loaded.
+        // A category created inside the picker is not in the list we loaded.
         if (!_categories.any((category) => category.id == picked.id)) {
           _categories = [..._categories, picked];
         }
@@ -324,7 +340,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     Navigator.pop(context);
   }
 
-  /// Creates or updates, depending on how the sheet was opened.
+  /// Creates or updates, depending on how the page was opened.
   Future<void> _submit(AddTransactionRequest request) async {
     final service = ref.read(transactionServiceProvider);
     final transaction = widget.transaction;
@@ -547,7 +563,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     );
 
     return PopScope(
-      // Tapping outside and the back gesture both route through the
+      // The close button and the back gesture both route through the
       // confirmation instead of dropping what was typed.
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -555,161 +571,160 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
 
         _confirmClose();
       },
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            24,
-            12,
-            24,
-            24 + MediaQuery.viewInsetsOf(context).bottom,
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              // Pinned above the scrolling form so Save is always in reach.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.maybePop(context),
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Close',
+                    ),
+                    const Gap(4),
+                    Expanded(
+                      child: AppBarText(
+                        _isEditing ? 'Edit transaction' : 'Add transaction',
+                      ),
+                    ),
+                    FilledButton(
+                      onPressed: _isSaving ? null : _save,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isIncome
+                            ? colorScheme.primary
+                            : colorScheme.secondary,
+                      ),
+                      child: _isSaving
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: colorScheme.onPrimary,
+                              ),
+                            )
+                          : const Text('Save'),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(child: _buildForm(colorScheme, inputDecoration)),
+            ],
           ),
-          child: Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: colorScheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForm(ColorScheme colorScheme, InputDecoration inputDecoration) {
+    return Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: .onDrag,
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            SegmentedButton<TransactionType>(
+              segments: const [
+                ButtonSegment(
+                  value: TransactionType.expense,
+                  label: Text('Expense'),
+                  icon: Icon(Icons.arrow_upward),
+                ),
+                ButtonSegment(
+                  value: TransactionType.income,
+                  label: Text('Income'),
+                  icon: Icon(Icons.arrow_downward),
+                ),
+              ],
+              selected: {_type},
+              onSelectionChanged: _isSaving
+                  ? null
+                  : (value) => setState(() => _type = value.first),
+            ),
+            const Gap(16),
+            Text(
+              'Amount',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'RM',
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const Gap(20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _isEditing ? 'Edit transaction' : 'Add transaction',
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      FilledButton(
-                        onPressed: _isSaving ? null : _save,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: isIncome
-                              ? colorScheme.primary
-                              : colorScheme.secondary,
-                        ),
-                        child: _isSaving
-                            ? SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: colorScheme.onPrimary,
-                                ),
-                              )
-                            : const Text('Save'),
-                      ),
-                    ],
-                  ),
-                  const Gap(16),
-                  SegmentedButton<TransactionType>(
-                    segments: const [
-                      ButtonSegment(
-                        value: TransactionType.expense,
-                        label: Text('Expense'),
-                        icon: Icon(Icons.arrow_upward),
-                      ),
-                      ButtonSegment(
-                        value: TransactionType.income,
-                        label: Text('Income'),
-                        icon: Icon(Icons.arrow_downward),
-                      ),
-                    ],
-                    selected: {_type},
-                    onSelectionChanged: _isSaving
-                        ? null
-                        : (value) => setState(() => _type = value.first),
-                  ),
-                  const Gap(16),
-                  Text(
-                    'Amount',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: colorScheme.onSurfaceVariant),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'RM',
-                        style: TextStyle(
-                          color: colorScheme.onSurfaceVariant,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const Gap(8),
-                      SizedBox(
-                        width: 180,
-                        child: TextFormField(
-                          controller: _amountController,
-                          enabled: !_isSaving,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          keyboardType: TextInputType.number,
-                          // Digits land in the cents column first, so "300"
-                          // reads as 3.00.
-                          inputFormatters: const [_AmountInputFormatter()],
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            hintText: '0.00',
-                            hintStyle: TextStyle(
-                              color: colorScheme.outlineVariant,
-                              fontSize: 36,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            errorStyle: const TextStyle(height: 1.2),
-                          ),
-                          validator: (_) => _amountInCents <= 0
-                              ? 'Enter an amount greater than zero.'
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Gap(12),
-                  TextFormField(
-                    controller: _titleController,
+                ),
+                const Gap(8),
+                SizedBox(
+                  width: 180,
+                  child: TextFormField(
+                    controller: _amountController,
                     enabled: !_isSaving,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: inputDecoration.copyWith(
-                      labelText: 'Title',
-                      hintText: 'e.g. Lunch, Coffee, etc',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.w700,
                     ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter a title.'
+                    keyboardType: TextInputType.number,
+                    // Digits land in the cents column first, so "300"
+                    // reads as 3.00.
+                    inputFormatters: const [_AmountInputFormatter()],
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: '0.00',
+                      hintStyle: TextStyle(
+                        color: colorScheme.outlineVariant,
+                        fontSize: 36,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      errorStyle: const TextStyle(height: 1.2),
+                    ),
+                    validator: (_) => _amountInCents <= 0
+                        ? 'Enter an amount greater than zero.'
                         : null,
                   ),
-                  const Gap(16),
-                  SectionLabel(label: 'Category (optional)'),
-                  _buildCategoryChips(),
-                  const Gap(16),
-                  SectionLabel(label: 'Tags (optional)'),
-                  _buildTagChips(),
-                  const Gap(16),
-                  SectionLabel(label: 'Date'),
-                  _buildDateChips(),
-                  const Gap(8),
-                  _buildNotesField(inputDecoration),
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
+            const Gap(12),
+            TextFormField(
+              controller: _titleController,
+              enabled: !_isSaving,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: inputDecoration.copyWith(
+                labelText: 'Title',
+                hintText: 'e.g. Lunch, Coffee, etc',
+              ),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Enter a title.'
+                  : null,
+            ),
+            const Gap(16),
+            SectionLabel(label: 'Category (optional)'),
+            _buildCategoryChips(),
+            const Gap(16),
+            SectionLabel(label: 'Tags (optional)'),
+            _buildTagChips(),
+            const Gap(16),
+            SectionLabel(label: 'Date'),
+            _buildDateChips(),
+            const Gap(8),
+            _buildNotesField(inputDecoration),
+          ],
         ),
       ),
     );

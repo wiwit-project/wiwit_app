@@ -8,7 +8,7 @@ import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../shared/providers/chopper_provider.dart';
 import '../../shared/utils/format_utils.dart';
 import '../home/components/transaction_detail_sheet.dart';
-import '../home/components/transaction_form_sheet.dart';
+import 'transaction_form_page.dart';
 import '../home/components/transaction_tile.dart';
 import 'components/transaction_category_filter_sheet.dart';
 import 'components/transaction_date_filter_sheet.dart';
@@ -267,13 +267,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       case .deleted:
         await _reload();
       case .edit:
-        await showModalBottomSheet<void>(
+        await showTransactionFormPage(
           context: context,
-          isScrollControlled: true,
-          showDragHandle: false,
-          enableDrag: false,
-          builder: (_) =>
-              TransactionFormSheet(transaction: transaction, onSaved: _reload),
+          transaction: transaction,
+          onSaved: _reload,
         );
     }
   }
