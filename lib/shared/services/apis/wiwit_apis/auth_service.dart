@@ -1,7 +1,7 @@
 import 'package:chopper/chopper.dart';
 
-import '../../models/wiwit_api/auth/login_request.dart';
-import '../../models/wiwit_api/auth/login_response.dart';
+import '../../../models/wiwit_api/auth/login_request.dart';
+import '../../../models/wiwit_api/auth/login_response.dart';
 
 part 'auth_service.chopper.g.dart';
 

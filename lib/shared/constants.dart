@@ -4,3 +4,6 @@ const kStoreApiBearerToken = 'secureStoreWiwitApiBearerToken';
 const kStoreServerUrl = 'storeWiwitServerUrl';
 const kStoreThemeMode = 'storeWiwitThemeMode';
 const kProfilePictureHeroTag = 'ppHeroTag';
+
+// external api
+const kFrankfurterApiBaseUrl = 'https://api.frankfurter.dev';

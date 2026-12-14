@@ -1,6 +1,6 @@
 import 'package:chopper/chopper.dart';
 
-import '../../models/wiwit_api/profile/profile_response.dart';
+import '../../../models/wiwit_api/profile/profile_response.dart';
 
 part 'profile_service.chopper.g.dart';
 

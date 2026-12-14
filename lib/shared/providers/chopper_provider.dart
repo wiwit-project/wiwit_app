@@ -1,6 +1,8 @@
 import 'package:chopper/chopper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../constants.dart';
+import '../models/frankfurter_api/currencies/currencies_response.dart';
 import '../models/wiwit_api/analytics/txn_overview_response.dart';
 import '../models/wiwit_api/auth/login_response.dart';
 import '../models/wiwit_api/categories/category_list_response.dart';
@@ -11,13 +13,14 @@ import '../models/wiwit_api/tags/tag_list_response.dart';
 import '../models/wiwit_api/tags/tag_response.dart';
 import '../models/wiwit_api/transactions/transaction_list_response.dart';
 import '../models/wiwit_api/transactions/transaction_response.dart';
-import '../services/apis/analytics_service.dart';
-import '../services/apis/auth_service.dart';
-import '../services/apis/category_service.dart';
-import '../services/apis/instance_service.dart';
-import '../services/apis/profile_service.dart';
-import '../services/apis/tag_service.dart';
-import '../services/apis/transaction_service.dart';
+import '../services/apis/frankfurter_apis/currency_service.dart';
+import '../services/apis/wiwit_apis/analytics_service.dart';
+import '../services/apis/wiwit_apis/auth_service.dart';
+import '../services/apis/wiwit_apis/category_service.dart';
+import '../services/apis/wiwit_apis/instance_service.dart';
+import '../services/apis/wiwit_apis/profile_service.dart';
+import '../services/apis/wiwit_apis/tag_service.dart';
+import '../services/apis/wiwit_apis/transaction_service.dart';
 import '../services/networking/auth_interceptor.dart';
 import '../services/networking/json_serializable_converter.dart';
 import '../services/networking/problem_details_interceptor.dart';
@@ -106,3 +109,26 @@ ProfileService profileService(Ref ref) =>
 @Riverpod(keepAlive: true, retry: _neverRetry)
 InstanceService instanceService(Ref ref) =>
     ref.watch(chopperClientProvider).getService<InstanceService>();
+
+@Riverpod(keepAlive: true)
+ChopperClient frankfurterChopperClient(Ref ref) {
+  final converter = JsonSerializableConverter({
+    CurrenciesResponse: CurrenciesResponse.fromJson,
+  });
+
+  final client = ChopperClient(
+    baseUrl: Uri.parse(kFrankfurterApiBaseUrl),
+    services: [CurrencyService.create()],
+    converter: converter,
+    errorConverter: converter,
+    interceptors: [const ProblemDetailsInterceptor()],
+  );
+
+  ref.onDispose(client.dispose);
+
+  return client;
+}
+
+@Riverpod(keepAlive: true)
+CurrencyService currencyService(Ref ref) =>
+    ref.watch(frankfurterChopperClientProvider).getService<CurrencyService>();

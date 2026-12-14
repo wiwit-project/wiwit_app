@@ -1,8 +1,8 @@
 import 'package:chopper/chopper.dart';
 
-import '../../models/wiwit_api/transactions/add_transaction_request.dart';
-import '../../models/wiwit_api/transactions/transaction_list_response.dart';
-import '../../models/wiwit_api/transactions/transaction_response.dart';
+import '../../../models/wiwit_api/transactions/add_transaction_request.dart';
+import '../../../models/wiwit_api/transactions/transaction_list_response.dart';
+import '../../../models/wiwit_api/transactions/transaction_response.dart';
 
 part 'transaction_service.chopper.g.dart';
 

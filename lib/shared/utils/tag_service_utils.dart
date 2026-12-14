@@ -1,5 +1,5 @@
 import '../models/wiwit_api/tags/tag_response.dart';
-import '../services/apis/tag_service.dart';
+import '../services/apis/wiwit_apis/tag_service.dart';
 
 extension TagServiceAllPages on TagService {
   static const _perPage = 100;

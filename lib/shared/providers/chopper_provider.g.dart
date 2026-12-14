@@ -354,3 +354,95 @@ final class InstanceServiceProvider
 }
 
 String _$instanceServiceHash() => r'f0dffc25855b2e073db30364fb5f604a7019c735';
+
+/// A separate client for the public Frankfurter API, so the Wiwit bearer token
+/// is never sent to it and it works before a Wiwit server is configured.
+
+@ProviderFor(frankfurterChopperClient)
+final frankfurterChopperClientProvider = FrankfurterChopperClientProvider._();
+
+/// A separate client for the public Frankfurter API, so the Wiwit bearer token
+/// is never sent to it and it works before a Wiwit server is configured.
+
+final class FrankfurterChopperClientProvider
+    extends $FunctionalProvider<ChopperClient, ChopperClient, ChopperClient>
+    with $Provider<ChopperClient> {
+  /// A separate client for the public Frankfurter API, so the Wiwit bearer token
+  /// is never sent to it and it works before a Wiwit server is configured.
+  FrankfurterChopperClientProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'frankfurterChopperClientProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$frankfurterChopperClientHash();
+
+  @$internal
+  @override
+  $ProviderElement<ChopperClient> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ChopperClient create(Ref ref) {
+    return frankfurterChopperClient(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ChopperClient value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ChopperClient>(value),
+    );
+  }
+}
+
+String _$frankfurterChopperClientHash() =>
+    r'84ae763f03ccd2a76f1db9a576e4696759ca0c90';
+
+@ProviderFor(currencyService)
+final currencyServiceProvider = CurrencyServiceProvider._();
+
+final class CurrencyServiceProvider
+    extends
+        $FunctionalProvider<CurrencyService, CurrencyService, CurrencyService>
+    with $Provider<CurrencyService> {
+  CurrencyServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currencyServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currencyServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<CurrencyService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CurrencyService create(Ref ref) {
+    return currencyService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CurrencyService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CurrencyService>(value),
+    );
+  }
+}
+
+String _$currencyServiceHash() => r'5d3bb583e0571ed17f22aec6c0c6e8730148a413';
