@@ -355,20 +355,12 @@ final class InstanceServiceProvider
 
 String _$instanceServiceHash() => r'f0dffc25855b2e073db30364fb5f604a7019c735';
 
-/// A separate client for the public Frankfurter API, so the Wiwit bearer token
-/// is never sent to it and it works before a Wiwit server is configured.
-
 @ProviderFor(frankfurterChopperClient)
 final frankfurterChopperClientProvider = FrankfurterChopperClientProvider._();
-
-/// A separate client for the public Frankfurter API, so the Wiwit bearer token
-/// is never sent to it and it works before a Wiwit server is configured.
 
 final class FrankfurterChopperClientProvider
     extends $FunctionalProvider<ChopperClient, ChopperClient, ChopperClient>
     with $Provider<ChopperClient> {
-  /// A separate client for the public Frankfurter API, so the Wiwit bearer token
-  /// is never sent to it and it works before a Wiwit server is configured.
   FrankfurterChopperClientProvider._()
     : super(
         from: null,

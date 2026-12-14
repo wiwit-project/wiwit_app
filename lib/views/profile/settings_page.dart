@@ -19,6 +19,7 @@ import 'components/settings_section_card.dart';
 import 'components/settings_section_label.dart';
 import 'components/settings_tile.dart';
 import 'components/theme_mode_dialog.dart';
+import 'profile_page.dart';
 import 'server_page.dart';
 
 /// Represents the settings page
@@ -86,6 +87,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 child: Column(
                   children: [
                     ListTile(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ProfilePage(initialProfile: widget.userProfile),
+                        ),
+                      ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 4,
@@ -104,7 +111,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         ),
                       ),
                       subtitle: Text(
-                        'Edit Profile',
+                        'View profile',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
