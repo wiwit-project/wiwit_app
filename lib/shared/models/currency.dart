@@ -964,13 +964,13 @@ enum Currency {
   /// The ISO 4217 code, e.g. `MYR`.
   final String isoCode;
 
-  /// The ISO 4217 numeric code, or `null` when there is none.
+  /// The ISO 4217 numeric code.
   final String? isoNumeric;
 
   /// The display name, e.g. `Malaysian Ringgit`.
   final String currencyName;
 
-  /// The display symbol, or `null` when there is none.
+  /// The display symbol.
   final String? symbol;
 
   const Currency({
