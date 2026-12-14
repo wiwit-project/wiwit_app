@@ -12,6 +12,9 @@ TransactionResponse _$TransactionResponseFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       type: $enumDecode(_$TransactionTypeEnumMap, json['type']),
       amount: json['amount'] as String,
+      currency: json['currency'] as String,
+      originalCurrency: json['original_currency'] as String?,
+      originalAmount: json['original_amount'] as String?,
       category: json['category'] == null
           ? null
           : TransactionCategoryResponse.fromJson(
@@ -38,6 +41,9 @@ Map<String, dynamic> _$TransactionResponseToJson(
   'title': instance.title,
   'type': _$TransactionTypeEnumMap[instance.type]!,
   'amount': instance.amount,
+  'currency': instance.currency,
+  'original_currency': instance.originalCurrency,
+  'original_amount': instance.originalAmount,
   'category': instance.category,
   'tags': instance.tags,
   'notes': instance.notes,

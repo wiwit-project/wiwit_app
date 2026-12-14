@@ -9,7 +9,7 @@ import '../../shared/constants.dart';
 import '../../shared/models/currency.dart';
 import '../../shared/models/wiwit_api/problem_details.dart';
 import '../../shared/models/wiwit_api/profile/profile_response.dart';
-import '../../shared/providers/chopper_provider.dart';
+import '../../shared/providers/user_profile_provider.dart';
 import 'components/settings_section_card.dart';
 import 'components/settings_section_label.dart';
 
@@ -43,7 +43,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     ProfileResponse? profile;
     String? error;
     try {
-      profile = await ref.read(profileServiceProvider).getProfile();
+      profile = await ref.read(userProfileProvider.notifier).refresh();
     } on ProblemDetails catch (e) {
       error = e.detail;
     } catch (e) {

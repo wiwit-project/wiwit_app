@@ -8,11 +8,13 @@ class OverviewCategoriesChart extends StatefulWidget {
   const OverviewCategoriesChart({
     required this.categories,
     required this.centerLabel,
+    this.currencyCode,
     super.key,
   });
 
   final TxnCategories? categories;
   final String centerLabel;
+  final String? currencyCode;
 
   @override
   State<OverviewCategoriesChart> createState() =>
@@ -179,7 +181,7 @@ class _OverviewCategoriesChartState extends State<OverviewCategoriesChart> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'RM ${formatAmount(parseAmountInCents(categories[index].total.toString()))}',
+                  '${currencySymbol(widget.currencyCode)} ${formatAmount(parseAmountInCents(categories[index].total.toString()))}',
                   style: textTheme.bodySmall,
                 ),
               ],

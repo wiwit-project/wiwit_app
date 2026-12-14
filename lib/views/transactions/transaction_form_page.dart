@@ -15,6 +15,7 @@ import '../../shared/models/wiwit_api/tags/tag_response.dart';
 import '../../shared/models/wiwit_api/transactions/add_transaction_request.dart';
 import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../shared/providers/chopper_provider.dart';
+import '../../shared/providers/user_profile_provider.dart';
 import '../../shared/utils/tag_service_utils.dart';
 import '../../shared/utils/format_utils.dart';
 import '../../shared/utils/tag_color_utils.dart';
@@ -661,7 +662,10 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'RM',
+                  currencySymbol(
+                    widget.transaction?.currency ??
+                        ref.watch(baseCurrencyProvider),
+                  ),
                   style: TextStyle(
                     color: colorScheme.onSurfaceVariant,
                     fontSize: 24,

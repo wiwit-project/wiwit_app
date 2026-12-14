@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/currency.dart';
+
 final _amountFormat = NumberFormat('#,##0.00', 'en_US');
 final _dateFormat = DateFormat('dd/MM/yyyy', 'en_US');
 final _longDateFormat = DateFormat('EEE, d MMM yyyy', 'en_US');
@@ -10,6 +12,12 @@ final _monthYearFormat = DateFormat('MMMM yyyy', 'en_US');
 
 /// Formats whole cents the way the amount field shows them, e.g. `1,234.50`.
 String formatAmount(int cents) => _amountFormat.format(cents / 100);
+
+/// The display symbol. E.g. `RM` for `MYR`.
+String currencySymbol(String? isoCode) {
+  if (isoCode == null) return '';
+  return Currency.fromIsoCode(isoCode)?.symbol ?? isoCode;
+}
 
 /// Reads an amount the API sent us, e.g. `3.5`, as whole cents.
 int parseAmountInCents(String amount) {

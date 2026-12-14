@@ -17,6 +17,13 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isIncome = transaction.type == TransactionType.income;
+    final originalAmount = transaction.originalAmount;
+    final hasOriginal =
+        transaction.originalCurrency != null && originalAmount != null;
+    final currency = hasOriginal
+        ? transaction.originalCurrency
+        : transaction.currency;
+    final amount = hasOriginal ? originalAmount : transaction.amount;
 
     return Card(
       clipBehavior: .antiAlias,
@@ -36,7 +43,7 @@ class TransactionTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '${isIncome ? '+' : '-'}RM${transaction.amount}',
+              '${isIncome ? '+' : '-'}${currencySymbol(currency)}${formatAmount(parseAmountInCents(amount))}',
               style: TextStyle(
                 color: isIncome ? Colors.green : Colors.red,
                 fontSize: 15,

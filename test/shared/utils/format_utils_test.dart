@@ -3,6 +3,13 @@ import 'package:wiwit_app/shared/utils/format_utils.dart';
 
 void main() {
   group('money format', () {
+    test('resolves currency symbols, falling back to the code', () {
+      expect(currencySymbol('MYR'), 'RM');
+      expect(currencySymbol('ZZZ'), 'ZZZ');
+      expect(currencySymbol('CMD'), 'CMD');
+      expect(currencySymbol(null), '');
+    });
+
     test('formats cents with two decimals', () {
       expect(formatAmount(0), '0.00');
       expect(formatAmount(5), '0.05');
