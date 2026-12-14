@@ -12,6 +12,9 @@ AddTransactionRequest _$AddTransactionRequestFromJson(
   title: json['title'] as String,
   amount: (json['amount'] as num).toDouble(),
   type: $enumDecode(_$TransactionTypeEnumMap, json['type']),
+  originalCurrency: json['original_currency'] as String?,
+  originalAmount: (json['original_amount'] as num?)?.toDouble(),
+  exchangeRate: (json['exchange_rate'] as num?)?.toDouble(),
   categoryId: (json['category_id'] as num?)?.toInt(),
   tagIds:
       (json['tag_ids'] as List<dynamic>?)
@@ -28,6 +31,9 @@ Map<String, dynamic> _$AddTransactionRequestToJson(
   'title': instance.title,
   'amount': instance.amount,
   'type': _$TransactionTypeEnumMap[instance.type]!,
+  'original_currency': instance.originalCurrency,
+  'original_amount': ?instance.originalAmount,
+  'exchange_rate': ?instance.exchangeRate,
   'category_id': instance.categoryId,
   'tag_ids': instance.tagIds,
   'notes': instance.notes,

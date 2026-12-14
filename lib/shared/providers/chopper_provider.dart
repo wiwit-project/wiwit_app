@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../constants.dart';
 import '../models/frankfurter_api/currencies/currencies_response.dart';
+import '../models/frankfurter_api/rates/rate_response.dart';
 import '../models/wiwit_api/analytics/txn_overview_response.dart';
 import '../models/wiwit_api/auth/login_response.dart';
 import '../models/wiwit_api/categories/category_list_response.dart';
@@ -14,6 +15,7 @@ import '../models/wiwit_api/tags/tag_response.dart';
 import '../models/wiwit_api/transactions/transaction_list_response.dart';
 import '../models/wiwit_api/transactions/transaction_response.dart';
 import '../services/apis/frankfurter_apis/currency_service.dart';
+import '../services/apis/frankfurter_apis/rate_service.dart';
 import '../services/apis/wiwit_apis/analytics_service.dart';
 import '../services/apis/wiwit_apis/auth_service.dart';
 import '../services/apis/wiwit_apis/category_service.dart';
@@ -114,11 +116,12 @@ InstanceService instanceService(Ref ref) =>
 ChopperClient frankfurterChopperClient(Ref ref) {
   final converter = JsonSerializableConverter({
     CurrenciesResponse: CurrenciesResponse.fromJson,
+    RateResponse: RateResponse.fromJson,
   });
 
   final client = ChopperClient(
     baseUrl: Uri.parse(kFrankfurterApiBaseUrl),
-    services: [CurrencyService.create()],
+    services: [CurrencyService.create(), RateService.create()],
     converter: converter,
     errorConverter: converter,
     interceptors: [const ProblemDetailsInterceptor()],
@@ -132,3 +135,7 @@ ChopperClient frankfurterChopperClient(Ref ref) {
 @Riverpod(keepAlive: true)
 CurrencyService currencyService(Ref ref) =>
     ref.watch(frankfurterChopperClientProvider).getService<CurrencyService>();
+
+@Riverpod(keepAlive: true)
+RateService rateService(Ref ref) =>
+    ref.watch(frankfurterChopperClientProvider).getService<RateService>();

@@ -15,6 +15,7 @@ TransactionResponse _$TransactionResponseFromJson(Map<String, dynamic> json) =>
       currency: json['currency'] as String,
       originalCurrency: json['original_currency'] as String?,
       originalAmount: json['original_amount'] as String?,
+      exchangeRate: json['exchange_rate'] as String?,
       category: json['category'] == null
           ? null
           : TransactionCategoryResponse.fromJson(
@@ -44,6 +45,7 @@ Map<String, dynamic> _$TransactionResponseToJson(
   'currency': instance.currency,
   'original_currency': instance.originalCurrency,
   'original_amount': instance.originalAmount,
+  'exchange_rate': instance.exchangeRate,
   'category': instance.category,
   'tags': instance.tags,
   'notes': instance.notes,

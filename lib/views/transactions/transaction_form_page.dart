@@ -22,6 +22,7 @@ import '../../shared/utils/tag_color_utils.dart';
 import '../home/components/category_picker_sheet.dart';
 import '../home/components/section_label.dart';
 import '../home/components/tag_picker_sheet.dart';
+import 'components/currency_picker_sheet.dart';
 
 /// Opens the create/edit transaction page.
 Future<void> showTransactionFormPage({
@@ -66,6 +67,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   final _notesController = TextEditingController();
+  final _rateController = TextEditingController();
   final FocusNode _notesFieldFocusNode = FocusNode();
   late final DateTime _today;
   late final int _initialAmountInCents;
@@ -82,7 +84,32 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   var _showNotes = false;
   var _isSaving = false;
 
+  /// The currency the amount is typed in. Null means the base currency.
+  late final String? _initialCurrency;
+  String? _currency;
+  var _showRate = false;
+  var _isLoadingRate = false;
+  String? _rateError;
+  DateTime? _rateDate;
+  var _rateRequest = 0;
+
   bool get _isEditing => widget.transaction != null;
+
+  String? get _selectedCurrency => _currency ?? ref.read(baseCurrencyProvider);
+
+  bool get _isForeign {
+    final currency = _currency;
+    return currency != null && currency != ref.read(baseCurrencyProvider);
+  }
+
+  double? get _rate => double.tryParse(_rateController.text.trim());
+
+  /// The amount in the base currency, when the rate is known.
+  int? get _convertedCents {
+    final rate = _rate;
+    if (rate == null || rate <= 0) return null;
+    return (_amountInCents * rate).round();
+  }
 
   @override
   void initState() {
@@ -94,9 +121,20 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     final transaction = widget.transaction;
     _initialTagIds = {...?transaction?.tags.map((tag) => tag.id)};
     _tagIds = {..._initialTagIds};
+    final originalAmount = transaction?.originalAmount;
+    final hasOriginal =
+        transaction?.originalCurrency != null && originalAmount != null;
+    _initialCurrency = hasOriginal
+        ? transaction?.originalCurrency
+        : transaction?.currency;
+    _currency = _initialCurrency;
     _initialAmountInCents = transaction == null
         ? 0
-        : parseAmountInCents(transaction.amount);
+        : parseAmountInCents(hasOriginal ? originalAmount : transaction.amount);
+    if (hasOriginal) {
+      _rateController.text = transaction?.exchangeRate ?? '';
+      if (_rateController.text.isEmpty) Future.microtask(_loadRate);
+    }
     _initialDate = transaction == null
         ? _today
         : DateUtils.dateOnly(transaction.transactionDate);
@@ -119,6 +157,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     _titleController.dispose();
     _amountController.dispose();
     _notesController.dispose();
+    _rateController.dispose();
     _notesFieldFocusNode.dispose();
     super.dispose();
   }
@@ -140,10 +179,13 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           _categoryId != null ||
           _tagIds.isNotEmpty ||
           _date != _today ||
-          _type != TransactionType.expense;
+          _type != TransactionType.expense ||
+          _isForeign;
     }
 
     return _amountInCents != _initialAmountInCents ||
+        _currency != _initialCurrency ||
+        _rateController.text != (transaction.exchangeRate ?? '') ||
         _titleController.text.trim() != transaction.title ||
         _notesController.text.trim() != (transaction.notes ?? '').trim() ||
         _categoryId != transaction.category?.id ||
@@ -312,8 +354,63 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       firstDate: DateTime(2000),
       lastDate: _today,
     );
-    if (selectedDate != null) {
-      setState(() => _date = DateUtils.dateOnly(selectedDate));
+    if (selectedDate != null) _setDate(DateUtils.dateOnly(selectedDate));
+  }
+
+  void _setDate(DateTime date) {
+    setState(() => _date = date);
+    _loadRate();
+  }
+
+  Future<void> _pickCurrency() async {
+    final picked = await showCurrencyPickerSheet(
+      context: context,
+      selected: _selectedCurrency,
+      baseCurrency: ref.read(baseCurrencyProvider),
+    );
+    if (!mounted || picked == null || picked == _selectedCurrency) return;
+
+    setState(() {
+      _currency = picked;
+      _rateController.clear();
+      _rateDate = null;
+      _rateError = null;
+    });
+    _loadRate();
+  }
+
+  /// Fetches the conversion rate on the selected date.
+  Future<void> _loadRate() async {
+    final base = ref.read(baseCurrencyProvider);
+    final currency = _currency;
+    if (!_isForeign || base == null || currency == null) return;
+
+    final request = ++_rateRequest;
+    setState(() {
+      _isLoadingRate = true;
+      _rateError = null;
+    });
+
+    try {
+      final rate = await ref
+          .read(rateServiceProvider)
+          .getRate(currency, base, date: _date);
+      if (!mounted || request != _rateRequest) return;
+
+      setState(() {
+        _rateController.text = '${rate.rate}';
+        _rateDate = rate.date;
+        _isLoadingRate = false;
+      });
+    } catch (e) {
+      log('Error occured: $e');
+      if (!mounted || request != _rateRequest) return;
+
+      setState(() {
+        _isLoadingRate = false;
+        _rateError = 'Could not fetch the exchange rate. Enter it manually.';
+        _showRate = true;
+      });
     }
   }
 
@@ -357,6 +454,22 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   }
 
   Future<void> _save() async {
+    final isForeign = _isForeign;
+    final convertedCents = _convertedCents;
+    if (isForeign && convertedCents == null) {
+      setState(() => _showRate = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isLoadingRate
+                ? 'Still fetching the exchange rate.'
+                : 'Enter the exchange rate.',
+          ),
+        ),
+      );
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
@@ -366,7 +479,10 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       await _submit(
         AddTransactionRequest(
           title: _titleController.text.trim(),
-          amount: _amountInCents / 100,
+          amount: (isForeign ? convertedCents! : _amountInCents) / 100,
+          originalCurrency: isForeign ? _currency : null,
+          originalAmount: isForeign ? _amountInCents / 100 : null,
+          exchangeRate: isForeign ? _rate : null,
           type: _type,
           categoryId: _categoryId,
           tagIds: _tagIds.toList(),
@@ -485,15 +601,13 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           label: const Text('Today'),
           visualDensity: .comfortable,
           selected: isToday,
-          onSelected: _isSaving ? null : (_) => setState(() => _date = _today),
+          onSelected: _isSaving ? null : (_) => _setDate(_today),
         ),
         ChoiceChip(
           label: const Text('Yesterday'),
           visualDensity: .comfortable,
           selected: isYesterday,
-          onSelected: _isSaving
-              ? null
-              : (_) => setState(() => _date = yesterday),
+          onSelected: _isSaving ? null : (_) => _setDate(yesterday),
         ),
         ChoiceChip(
           // Icon only until a date is picked, then it doubles as the readout.
@@ -507,6 +621,77 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           onSelected: _isSaving ? null : (_) => _pickDate(),
         ),
       ],
+    );
+  }
+
+  /// The converted amount and the exchange rate field.
+  Widget _buildConversion(
+    ColorScheme colorScheme,
+    InputDecoration inputDecoration,
+  ) {
+    final base = ref.watch(baseCurrencyProvider);
+    final rateDate = _rateDate;
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([_amountController, _rateController]),
+      builder: (context, _) {
+        final converted = _convertedCents;
+        final summary = _isLoadingRate
+            ? 'Fetching exchange rate...'
+            : converted == null
+            ? (_rateError ?? 'Enter the exchange rate.')
+            : '≈ ${currencySymbol(base)} ${formatAmount(converted)}';
+
+        return Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Row(
+              mainAxisAlignment: .center,
+              children: [
+                Flexible(
+                  child: Text(
+                    summary,
+                    textAlign: .center,
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                ),
+                IconButton(
+                  visualDensity: .compact,
+                  onPressed: () => setState(() => _showRate = !_showRate),
+                  icon: const Icon(Icons.edit, size: 18),
+                  color: colorScheme.primary,
+                  tooltip: _showRate
+                      ? 'Hide exchange rate'
+                      : 'Show exchange rate',
+                ),
+              ],
+            ),
+            if (_showRate)
+              TextFormField(
+                controller: _rateController,
+                enabled: !_isSaving && !_isLoadingRate,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
+                decoration: inputDecoration.copyWith(
+                  labelText: '$base per 1 $_currency',
+                  helperText: rateDate == null
+                      ? null
+                      : 'Rate on ${formatDate(rateDate)} from Frankfurter',
+                ),
+                validator: (value) {
+                  final rate = double.tryParse(value?.trim() ?? '');
+                  return rate == null || rate <= 0
+                      ? 'Enter a rate greater than zero.'
+                      : null;
+                },
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -661,18 +846,26 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  currencySymbol(
-                    widget.transaction?.currency ??
-                        ref.watch(baseCurrencyProvider),
-                  ),
-                  style: TextStyle(
-                    color: colorScheme.onSurfaceVariant,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
+                TextButton(
+                  onPressed: _isSaving ? null : _pickCurrency,
+                  child: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      Text(
+                        _currency ?? ref.watch(baseCurrencyProvider) ?? '',
+                        style: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_drop_down,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ],
                   ),
                 ),
-                const Gap(8),
                 SizedBox(
                   width: 180,
                   child: TextFormField(
@@ -704,6 +897,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                 ),
               ],
             ),
+            if (_isForeign) _buildConversion(colorScheme, inputDecoration),
             const Gap(12),
             TextFormField(
               controller: _titleController,

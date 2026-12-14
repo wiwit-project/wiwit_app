@@ -21,6 +21,10 @@ class TransactionResponse {
   /// The amount paid in [originalCurrency].
   @JsonKey(name: 'original_amount')
   final String? originalAmount;
+
+  /// Base currency units per 1 [originalCurrency].
+  @JsonKey(name: 'exchange_rate')
+  final String? exchangeRate;
   final TransactionCategoryResponse? category;
 
   final List<TransactionTagResponse> tags;
@@ -40,6 +44,7 @@ class TransactionResponse {
     required this.currency,
     this.originalCurrency,
     this.originalAmount,
+    this.exchangeRate,
     required this.category,
     this.tags = const [],
     required this.notes,
