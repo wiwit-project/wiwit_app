@@ -72,13 +72,10 @@ String _render(List<CurrenciesResponse> currencies) {
     ..writeln('/// Currencies supported by the Frankfurter API,')
     ..writeln('enum Currency {');
   for (final c in currencies) {
-    buffer
-      ..writeln('  ${_identifier(c.isoCode)}(')
-      ..writeln('    isoCode: ${_literal(c.isoCode)},')
-      ..writeln('    isoNumeric: ${_literal(c.isoNumeric)},')
-      ..writeln('    currencyName: ${_literal(c.name)},')
-      ..writeln('    symbol: ${_literal(c.symbol)},')
-      ..writeln('  ),');
+    buffer.writeln(
+      '  ${_identifier(c.isoCode)}('
+      '${_literal(c.isoCode)}, ${_literal(c.name)}),',
+    );
   }
   buffer
     ..writeln('  ;')
@@ -86,21 +83,10 @@ String _render(List<CurrenciesResponse> currencies) {
     ..writeln('  /// The ISO 4217 code, e.g. `MYR`.')
     ..writeln('  final String isoCode;')
     ..writeln()
-    ..writeln('  /// The ISO 4217 numeric code.')
-    ..writeln('  final String? isoNumeric;')
-    ..writeln()
     ..writeln('  /// The display name, e.g. `Malaysian Ringgit`.')
     ..writeln('  final String currencyName;')
     ..writeln()
-    ..writeln('  /// The display symbol.')
-    ..writeln('  final String? symbol;')
-    ..writeln()
-    ..writeln('  const Currency({')
-    ..writeln('    required this.isoCode,')
-    ..writeln('    required this.isoNumeric,')
-    ..writeln('    required this.currencyName,')
-    ..writeln('    required this.symbol,')
-    ..writeln('  });')
+    ..writeln('  const Currency(this.isoCode, this.currencyName);')
     ..writeln()
     ..writeln(
       '  static final _byIsoCode = {for (final c in values) c.isoCode: c};',

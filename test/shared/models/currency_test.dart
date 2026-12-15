@@ -5,7 +5,6 @@ void main() {
   test('finds a currency by ISO code, ignoring case', () {
     expect(Currency.fromIsoCode('MYR'), Currency.myr);
     expect(Currency.fromIsoCode('myr'), Currency.myr);
-    expect(Currency.myr.symbol, 'RM');
     expect(Currency.myr.currencyName, 'Malaysian Ringgit');
   });
 

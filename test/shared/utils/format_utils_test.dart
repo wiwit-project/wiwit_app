@@ -5,6 +5,7 @@ void main() {
   group('money format', () {
     test('resolves currency symbols, falling back to the code', () {
       expect(currencySymbol('MYR'), 'RM');
+      expect(currencySymbol('myr'), 'RM');
       expect(currencySymbol('ZZZ'), 'ZZZ');
       expect(currencySymbol('CMD'), 'CMD');
       expect(currencySymbol(null), '');
