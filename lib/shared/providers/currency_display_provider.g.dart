@@ -8,15 +8,15 @@ part of 'currency_display_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether amounts show the currency symbol or ISO code. Persisted.
+/// Settings to choose display currency value.
 
 @ProviderFor(CurrencyDisplayNotifier)
 final currencyDisplayProvider = CurrencyDisplayNotifierProvider._();
 
-/// Whether amounts show the currency symbol or ISO code. Persisted.
+/// Settings to choose display currency value.
 final class CurrencyDisplayNotifierProvider
     extends $AsyncNotifierProvider<CurrencyDisplayNotifier, CurrencyDisplay> {
-  /// Whether amounts show the currency symbol or ISO code. Persisted.
+  /// Settings to choose display currency value.
   CurrencyDisplayNotifierProvider._()
     : super(
         from: null,
@@ -39,7 +39,7 @@ final class CurrencyDisplayNotifierProvider
 String _$currencyDisplayNotifierHash() =>
     r'b067c7b867e1f88ef3c59929a0a88362edcf21fd';
 
-/// Whether amounts show the currency symbol or ISO code. Persisted.
+/// Settings to choose display currency value.
 
 abstract class _$CurrencyDisplayNotifier
     extends $AsyncNotifier<CurrencyDisplay> {
