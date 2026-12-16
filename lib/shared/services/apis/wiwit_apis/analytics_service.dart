@@ -1,6 +1,6 @@
 import 'package:chopper/chopper.dart';
 
-import '../../models/wiwit_api/analytics/txn_overview_response.dart';
+import '../../../models/wiwit_api/analytics/txn_overview_response.dart';
 
 part 'analytics_service.chopper.g.dart';
 

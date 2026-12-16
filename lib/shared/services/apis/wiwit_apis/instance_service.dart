@@ -1,6 +1,6 @@
 import 'package:chopper/chopper.dart';
 
-import '../../models/wiwit_api/instance/instance_response.dart';
+import '../../../models/wiwit_api/instance/instance_response.dart';
 
 part 'instance_service.chopper.g.dart';
 

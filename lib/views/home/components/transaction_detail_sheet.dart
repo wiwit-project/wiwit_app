@@ -8,6 +8,7 @@ import '../../../shared/models/wiwit_api/enums.dart';
 import '../../../shared/models/wiwit_api/problem_details.dart';
 import '../../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../../shared/providers/chopper_provider.dart';
+import '../../../shared/providers/currency_display_provider.dart';
 import '../../../shared/utils/format_utils.dart';
 
 /// What the detail sheet was closed for.
@@ -94,30 +95,49 @@ class _TransactionDetailSheetState
 
   Widget _buildAmount(BuildContext context, {required bool isIncome}) {
     final colorScheme = Theme.of(context).colorScheme;
+    final display = ref.watch(currencyDisplayProvider).value ?? .symbol;
+    final transaction = widget.transaction;
+    final originalAmount = transaction.originalAmount;
+    final hasOriginal =
+        transaction.originalCurrency != null && originalAmount != null;
+    final currency = hasOriginal
+        ? transaction.originalCurrency
+        : transaction.currency;
+    final amount = hasOriginal ? originalAmount : transaction.amount;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+    return Column(
+      crossAxisAlignment: .start,
       children: [
-        Text(
-          '${isIncome ? '+' : '-'}RM',
-          style: TextStyle(
-            color: colorScheme.onSurfaceVariant,
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const Gap(8),
-        Flexible(
-          child: Text(
-            formatAmount(parseAmountInCents(widget.transaction.amount)),
-            style: TextStyle(
-              color: isIncome ? Colors.green : Colors.red,
-              fontSize: 36,
-              fontWeight: FontWeight.w700,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              '${isIncome ? '+' : '-'}${currencySymbol(currency, display)}',
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
+            const Gap(8),
+            Flexible(
+              child: Text(
+                formatAmount(parseAmountInCents(amount)),
+                style: TextStyle(
+                  color: isIncome ? Colors.green : Colors.red,
+                  fontSize: 36,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
+        if (hasOriginal)
+          Text(
+            '≈ ${currencyPrefix(transaction.currency, display)}${formatAmount(parseAmountInCents(transaction.amount))}',
+            style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
+          ),
       ],
     );
   }

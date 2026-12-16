@@ -11,6 +11,35 @@ final _monthYearFormat = DateFormat('MMMM yyyy', 'en_US');
 /// Formats whole cents the way the amount field shows them, e.g. `1,234.50`.
 String formatAmount(int cents) => _amountFormat.format(cents / 100);
 
+enum CurrencyDisplay {
+  /// Show currency by the symbol. Eg: `RM`
+  symbol,
+
+  /// Show currency by the standard code. Eg : `MYR`
+  code,
+}
+
+/// Determine if currency better displayed with space or without
+final _needsCurrencySpace = RegExp(r'[^\p{S}\p{Z}]$', unicode: true);
+
+/// The display symbol.
+String currencySymbol(String? isoCode, [CurrencyDisplay display = .symbol]) {
+  if (isoCode == null) return '';
+  if (display == .code) return isoCode.toUpperCase();
+  return NumberFormat.simpleCurrency(
+    locale: 'en_US',
+    name: isoCode.toUpperCase(),
+  ).currencySymbol;
+}
+
+/// Follows the CLDR rule:
+/// a non-breaking space unless the symbol ends in a sign such as `$` or `€`,
+/// Example: `RM 3.00`, `Afl. 3.00`, `MYR 3.00`, and `$3.00`.
+String currencyPrefix(String? isoCode, [CurrencyDisplay display = .symbol]) {
+  final symbol = currencySymbol(isoCode, display);
+  return _needsCurrencySpace.hasMatch(symbol) ? '$symbol ' : symbol;
+}
+
 /// Reads an amount the API sent us, e.g. `3.5`, as whole cents.
 int parseAmountInCents(String amount) {
   final value = double.tryParse(amount) ?? 0;

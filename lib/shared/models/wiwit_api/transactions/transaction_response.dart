@@ -10,6 +10,21 @@ class TransactionResponse {
   final String title;
   final TransactionType type;
   final String amount;
+
+  /// The ISO 4217 code [amount] is in, e.g. `MYR`.
+  final String currency;
+
+  /// The foreign currency code
+  @JsonKey(name: 'original_currency')
+  final String? originalCurrency;
+
+  /// The amount paid in [originalCurrency].
+  @JsonKey(name: 'original_amount')
+  final String? originalAmount;
+
+  /// Base currency units per 1 [originalCurrency].
+  @JsonKey(name: 'exchange_rate')
+  final String? exchangeRate;
   final TransactionCategoryResponse? category;
 
   final List<TransactionTagResponse> tags;
@@ -26,6 +41,10 @@ class TransactionResponse {
     required this.title,
     required this.type,
     required this.amount,
+    required this.currency,
+    this.originalCurrency,
+    this.originalAmount,
+    this.exchangeRate,
     required this.category,
     this.tags = const [],
     required this.notes,

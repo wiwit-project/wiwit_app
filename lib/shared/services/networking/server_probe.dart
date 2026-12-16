@@ -2,7 +2,7 @@ import 'package:chopper/chopper.dart';
 
 import '../../constants.dart';
 import '../../models/wiwit_api/instance/instance_response.dart';
-import '../apis/instance_service.dart';
+import '../apis/wiwit_apis/instance_service.dart';
 import '../../utils/server_url_utils.dart';
 import 'json_serializable_converter.dart';
 
@@ -63,9 +63,9 @@ Future<InstanceResponse?> _probeInstance(String baseUrl) async {
   );
 
   try {
-    return await InstanceService.create(
-      client,
-    ).getInstance().timeout(_probeTimeout);
+    return await InstanceService.create(client)
+        .getInstance()
+        .timeout(_probeTimeout);
   } catch (_) {
     return null;
   } finally {

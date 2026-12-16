@@ -11,6 +11,10 @@ void main() {
           'title': 'Coffee',
           'type': 'expense',
           'amount': '113.24',
+          'currency': 'MYR',
+          'original_currency': 'JPY',
+          'original_amount': '1500.00',
+          'exchange_rate': '0.075493',
           'category': {'id': 1, 'name': 'enim', 'is_active': true},
           'notes': null,
           'transaction_date': '2026-07-12',
@@ -26,6 +30,9 @@ void main() {
     final transaction = response.data.single;
     expect(transaction.type, TransactionType.expense);
     expect(transaction.amount, '113.24');
+    expect(transaction.originalCurrency, 'JPY');
+    expect(transaction.originalAmount, '1500.00');
+    expect(transaction.exchangeRate, '0.075493');
     expect(transaction.category?.name, 'enim');
     expect(response.meta.lastPage, 1);
   });

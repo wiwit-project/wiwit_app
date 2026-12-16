@@ -13,6 +13,9 @@ class ProfileResponse {
   /// The user's email
   final String email;
 
+  /// The user's base currency as an ISO 4217 code, e.g. `MYR`.
+  final String currency;
+
   /// The user's profile photo URL.
   @JsonKey(name: 'profile_photo_url')
   final String? profilePhotoUrl;
@@ -27,6 +30,7 @@ class ProfileResponse {
     required this.id,
     required this.name,
     required this.email,
+    required this.currency,
     required this.profilePhotoUrl,
     required this.createdAt,
     required this.updatedAt,

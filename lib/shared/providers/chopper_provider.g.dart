@@ -354,3 +354,128 @@ final class InstanceServiceProvider
 }
 
 String _$instanceServiceHash() => r'f0dffc25855b2e073db30364fb5f604a7019c735';
+
+@ProviderFor(frankfurterChopperClient)
+final frankfurterChopperClientProvider = FrankfurterChopperClientProvider._();
+
+final class FrankfurterChopperClientProvider
+    extends $FunctionalProvider<ChopperClient, ChopperClient, ChopperClient>
+    with $Provider<ChopperClient> {
+  FrankfurterChopperClientProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'frankfurterChopperClientProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$frankfurterChopperClientHash();
+
+  @$internal
+  @override
+  $ProviderElement<ChopperClient> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ChopperClient create(Ref ref) {
+    return frankfurterChopperClient(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ChopperClient value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ChopperClient>(value),
+    );
+  }
+}
+
+String _$frankfurterChopperClientHash() =>
+    r'a0429f2a9e3bad0ff3dc945a1a15b15eec19647b';
+
+@ProviderFor(currencyService)
+final currencyServiceProvider = CurrencyServiceProvider._();
+
+final class CurrencyServiceProvider
+    extends
+        $FunctionalProvider<CurrencyService, CurrencyService, CurrencyService>
+    with $Provider<CurrencyService> {
+  CurrencyServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currencyServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currencyServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<CurrencyService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CurrencyService create(Ref ref) {
+    return currencyService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CurrencyService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CurrencyService>(value),
+    );
+  }
+}
+
+String _$currencyServiceHash() => r'5d3bb583e0571ed17f22aec6c0c6e8730148a413';
+
+@ProviderFor(rateService)
+final rateServiceProvider = RateServiceProvider._();
+
+final class RateServiceProvider
+    extends $FunctionalProvider<RateService, RateService, RateService>
+    with $Provider<RateService> {
+  RateServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'rateServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$rateServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<RateService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RateService create(Ref ref) {
+    return rateService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RateService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RateService>(value),
+    );
+  }
+}
+
+String _$rateServiceHash() => r'9633928893a08ded82599e12414bfbb81487e5bc';

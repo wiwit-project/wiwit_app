@@ -9,8 +9,11 @@ import '../../shared/components/profile_avatar_widget.dart';
 import '../../shared/constants.dart';
 import '../../shared/models/wiwit_api/profile/profile_response.dart';
 import '../../shared/providers/auth_provider.dart';
+import '../../shared/providers/currency_display_provider.dart';
 import '../../shared/providers/server_url_provider.dart';
 import '../../shared/providers/theme_mode_provider.dart';
+import '../../shared/providers/user_profile_provider.dart';
+import '../../shared/utils/format_utils.dart';
 import '../../shared/utils/theme_mode_utils.dart';
 import '../categories/categories_page.dart';
 import '../tags/tags_page.dart';
@@ -19,6 +22,8 @@ import 'components/settings_section_card.dart';
 import 'components/settings_section_label.dart';
 import 'components/settings_tile.dart';
 import 'components/theme_mode_dialog.dart';
+import 'currency_display_page.dart';
+import 'profile_page.dart';
 import 'server_page.dart';
 
 /// Represents the settings page
@@ -58,10 +63,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     showDialog<void>(context: context, builder: (_) => const ThemeModeDialog());
   }
 
+  void _openCurrencyDisplayPage() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const CurrencyDisplayPage()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
     final serverUrl = ref.watch(serverUrlProvider).value;
+    final currencyDisplay =
+        ref.watch(currencyDisplayProvider).value ?? CurrencyDisplay.symbol;
+    final currencyExample = currencySymbol(
+      ref.watch(baseCurrencyProvider) ?? widget.userProfile.currency,
+      currencyDisplay,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -86,6 +102,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 child: Column(
                   children: [
                     ListTile(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ProfilePage(initialProfile: widget.userProfile),
+                        ),
+                      ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 4,
@@ -104,7 +126,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         ),
                       ),
                       subtitle: Text(
-                        'Edit Profile',
+                        'View profile',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -188,11 +210,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const SettingsSectionLabel('Appearance'),
               const Gap(8),
               SettingsSectionCard(
-                child: SettingsTile(
-                  icon: themeMode.icon,
-                  title: 'Theme',
-                  subtitle: themeMode.label,
-                  onTap: _showThemeModeDialog,
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      icon: themeMode.icon,
+                      title: 'Theme',
+                      subtitle: themeMode.label,
+                      onTap: _showThemeModeDialog,
+                    ),
+                    Divider(
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.2),
+                    ),
+                    SettingsTile(
+                      icon: Icons.payments_outlined,
+                      title: 'Currency',
+                      subtitle: currencyDisplay == .symbol
+                          ? 'Symbol ($currencyExample)'
+                          : 'Code ($currencyExample)',
+                      onTap: _openCurrencyDisplayPage,
+                    ),
+                  ],
                 ),
               ),
               const Gap(24),

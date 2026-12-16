@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart' show DateTimeRange;
 
 import '../../shared/models/wiwit_api/problem_details.dart';
 import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
-import '../../shared/services/apis/transaction_service.dart';
+import '../../shared/services/apis/wiwit_apis/transaction_service.dart';
 
 /// The transaction list page.
 class TransactionsController extends ChangeNotifier {

@@ -1,12 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/models/wiwit_api/enums.dart';
 import '../../../shared/models/wiwit_api/transactions/transaction_response.dart';
+import '../../../shared/providers/currency_display_provider.dart';
 import '../../../shared/utils/format_utils.dart';
 import 'transaction_tag_line.dart';
 
 /// A single transaction row in the recent transactions list.
-class TransactionTile extends StatelessWidget {
+class TransactionTile extends ConsumerWidget {
   const TransactionTile({super.key, required this.transaction, this.onTap});
 
   final TransactionResponse transaction;
@@ -15,8 +17,16 @@ class TransactionTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isIncome = transaction.type == TransactionType.income;
+    final originalAmount = transaction.originalAmount;
+    final hasOriginal =
+        transaction.originalCurrency != null && originalAmount != null;
+    final currency = hasOriginal
+        ? transaction.originalCurrency
+        : transaction.currency;
+    final amount = hasOriginal ? originalAmount : transaction.amount;
+    final display = ref.watch(currencyDisplayProvider).value ?? .symbol;
 
     return Card(
       clipBehavior: .antiAlias,
@@ -36,7 +46,7 @@ class TransactionTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '${isIncome ? '+' : '-'}RM${transaction.amount}',
+              '${isIncome ? '+' : '-'}${currencyPrefix(currency, display)}${formatAmount(parseAmountInCents(amount))}',
               style: TextStyle(
                 color: isIncome ? Colors.green : Colors.red,
                 fontSize: 15,

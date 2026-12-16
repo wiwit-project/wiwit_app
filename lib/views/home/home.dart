@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
 import '../../shared/models/wiwit_api/problem_details.dart';
-import '../../shared/models/wiwit_api/profile/profile_response.dart';
 import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../shared/providers/chopper_provider.dart';
 import '../../shared/providers/overview_provider.dart';
+import '../../shared/providers/user_profile_provider.dart';
 import '../../shared/utils/format_utils.dart';
 import '../transactions/transactions_page.dart';
 import 'components/finance_overview_widget.dart';
@@ -42,13 +42,11 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
   var _status = _ListStatus.loading;
   var _isRefreshing = false;
   String? _errorMessage;
-  ProfileResponse? _userProfile;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadProfile();
     _loadTransactions();
   }
 
@@ -99,20 +97,6 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
 
       _replaceTransactions(result.data!);
     });
-  }
-
-  /// Fetches the profile name shown in the greeting.
-  Future<void> _loadProfile() async {
-    final ProfileResponse profile;
-    try {
-      profile = await ref.read(profileServiceProvider).getProfile();
-    } on ProblemDetails {
-      return;
-    }
-
-    if (!mounted) return;
-
-    setState(() => _userProfile = profile);
   }
 
   /// Refetches and animates only what actually changed
@@ -303,7 +287,7 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
               children: [
                 HomeHeader(
                   greeting: _getGreeting(),
-                  profileDetail: _userProfile,
+                  profileDetail: ref.watch(userProfileProvider).value,
                 ),
                 const Gap(12),
                 FinanceOverviewWidget(),

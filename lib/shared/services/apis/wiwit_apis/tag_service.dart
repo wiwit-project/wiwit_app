@@ -1,8 +1,8 @@
 import 'package:chopper/chopper.dart';
 
-import '../../models/wiwit_api/tags/tag_list_response.dart';
-import '../../models/wiwit_api/tags/tag_request.dart';
-import '../../models/wiwit_api/tags/tag_response.dart';
+import '../../../models/wiwit_api/tags/tag_list_response.dart';
+import '../../../models/wiwit_api/tags/tag_request.dart';
+import '../../../models/wiwit_api/tags/tag_response.dart';
 
 part 'tag_service.chopper.g.dart';
 
