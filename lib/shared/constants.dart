@@ -4,6 +4,7 @@ const kStoreApiBearerToken = 'secureStoreWiwitApiBearerToken';
 const kStoreServerUrl = 'storeWiwitServerUrl';
 const kStoreThemeMode = 'storeWiwitThemeMode';
 const kStoreProfile = 'storeWiwitProfile';
+const kStoreCurrencyDisplay = 'storeWiwitCurrencyDisplay';
 const kProfilePictureHeroTag = 'ppHeroTag';
 
 // external api

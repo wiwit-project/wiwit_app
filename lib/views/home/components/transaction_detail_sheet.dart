@@ -8,6 +8,7 @@ import '../../../shared/models/wiwit_api/enums.dart';
 import '../../../shared/models/wiwit_api/problem_details.dart';
 import '../../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../../shared/providers/chopper_provider.dart';
+import '../../../shared/providers/currency_display_provider.dart';
 import '../../../shared/utils/format_utils.dart';
 
 /// What the detail sheet was closed for.
@@ -94,6 +95,7 @@ class _TransactionDetailSheetState
 
   Widget _buildAmount(BuildContext context, {required bool isIncome}) {
     final colorScheme = Theme.of(context).colorScheme;
+    final display = ref.watch(currencyDisplayProvider).value ?? .symbol;
     final transaction = widget.transaction;
     final originalAmount = transaction.originalAmount;
     final hasOriginal =
@@ -111,7 +113,7 @@ class _TransactionDetailSheetState
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
-              '${isIncome ? '+' : '-'}${currencySymbol(currency)}',
+              '${isIncome ? '+' : '-'}${currencySymbol(currency, display)}',
               style: TextStyle(
                 color: colorScheme.onSurfaceVariant,
                 fontSize: 24,
@@ -133,7 +135,7 @@ class _TransactionDetailSheetState
         ),
         if (hasOriginal)
           Text(
-            '≈ ${currencySymbol(transaction.currency)} ${formatAmount(parseAmountInCents(transaction.amount))}',
+            '≈ ${currencyPrefix(transaction.currency, display)}${formatAmount(parseAmountInCents(transaction.amount))}',
             style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
           ),
       ],

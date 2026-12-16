@@ -3,6 +3,22 @@ import 'package:wiwit_app/shared/utils/format_utils.dart';
 
 void main() {
   group('money format', () {
+    test('spaces prefixes unless they end in a currency sign', () {
+      expect(currencyPrefix('MYR'), 'RM\u00A0');
+      expect(currencyPrefix('SAR'), 'Riyal\u00A0');
+      expect(currencyPrefix('USD'), r'$');
+      expect(currencyPrefix('JPY'), '¥');
+      expect(currencyPrefix('AWG'), 'Afl.\u00A0');
+      expect(currencyPrefix('PEN'), 'S/\u00A0');
+      expect(currencyPrefix('EGP'), 'E£');
+      expect(currencyPrefix(null), '');
+    });
+
+    test('uses the ISO code when asked', () {
+      expect(currencySymbol('myr', .code), 'MYR');
+      expect(currencyPrefix('USD', .code), 'USD\u00A0');
+    });
+
     test('resolves currency symbols, falling back to the code', () {
       expect(currencySymbol('MYR'), 'RM');
       expect(currencySymbol('myr'), 'RM');

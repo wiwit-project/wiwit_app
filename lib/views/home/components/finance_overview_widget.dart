@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/models/wiwit_api/analytics/txn_overview_response.dart';
+import '../../../shared/providers/currency_display_provider.dart';
 import '../../../shared/providers/overview_provider.dart';
 import '../../../shared/providers/user_profile_provider.dart';
 import '../../../shared/utils/format_utils.dart';
@@ -23,7 +24,10 @@ class FinanceOverviewWidget extends ConsumerWidget {
     final overviewAsync = ref.watch(txnOverviewProvider(month: month));
 
     final overview = overviewAsync.value;
-    final currency = ref.watch(baseCurrencyProvider);
+    final prefix = currencyPrefix(
+      ref.watch(baseCurrencyProvider),
+      ref.watch(currencyDisplayProvider).value ?? .symbol,
+    );
 
     if (overview == null) {
       return _buildCard(
@@ -48,8 +52,8 @@ class FinanceOverviewWidget extends ConsumerWidget {
       context,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final netSummary = _buildNetSummary(context, overview, currency);
-          final categories = _buildCategories(context, overview, currency);
+          final netSummary = _buildNetSummary(context, overview, prefix);
+          final categories = _buildCategories(context, overview, prefix);
 
           if (constraints.maxWidth < ResponsiveBreakpoints.widescreen) {
             return Column(
@@ -74,7 +78,7 @@ class FinanceOverviewWidget extends ConsumerWidget {
   Widget _buildNetSummary(
     BuildContext context,
     TxnOverviewResponse overview,
-    String? currency,
+    String prefix,
   ) {
     final netInCents = parseAmountInCents(overview.summary.net.toString());
 
@@ -92,7 +96,7 @@ class FinanceOverviewWidget extends ConsumerWidget {
           alignment: Alignment.centerLeft,
           child: AnimatedDigitWidget(
             value: netInCents / 100,
-            prefix: '${currencySymbol(currency)} ',
+            prefix: prefix,
             fractionDigits: 2,
             enableSeparator: true,
             textStyle: Theme.of(context).textTheme.displaySmall
@@ -106,7 +110,7 @@ class FinanceOverviewWidget extends ConsumerWidget {
   Widget _buildCategories(
     BuildContext context,
     TxnOverviewResponse overview,
-    String? currency,
+    String prefix,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,7 +123,7 @@ class FinanceOverviewWidget extends ConsumerWidget {
         const Gap(8),
         OverviewCategoriesChart(
           categories: overview.categories,
-          currencyCode: currency,
+          amountPrefix: prefix,
           centerLabel: formatAmount(
             parseAmountInCents(overview.categories.meta.total.toString()),
           ),

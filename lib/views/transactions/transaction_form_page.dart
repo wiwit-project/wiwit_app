@@ -15,6 +15,7 @@ import '../../shared/models/wiwit_api/tags/tag_response.dart';
 import '../../shared/models/wiwit_api/transactions/add_transaction_request.dart';
 import '../../shared/models/wiwit_api/transactions/transaction_response.dart';
 import '../../shared/providers/chopper_provider.dart';
+import '../../shared/providers/currency_display_provider.dart';
 import '../../shared/providers/user_profile_provider.dart';
 import '../../shared/utils/tag_service_utils.dart';
 import '../../shared/utils/format_utils.dart';
@@ -640,7 +641,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ? 'Fetching exchange rate...'
             : converted == null
             ? (_rateError ?? 'Enter the exchange rate.')
-            : '≈ ${currencySymbol(base)} ${formatAmount(converted)}';
+            : '≈ ${currencyPrefix(base, ref.watch(currencyDisplayProvider).value ?? .symbol)}${formatAmount(converted)}';
 
         return Column(
           crossAxisAlignment: .stretch,
