@@ -21,8 +21,8 @@ import 'app_information_page.dart';
 import 'components/settings_section_card.dart';
 import 'components/settings_section_label.dart';
 import 'components/settings_tile.dart';
-import 'components/currency_display_dialog.dart';
 import 'components/theme_mode_dialog.dart';
+import 'currency_display_page.dart';
 import 'profile_page.dart';
 import 'server_page.dart';
 
@@ -63,11 +63,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     showDialog<void>(context: context, builder: (_) => const ThemeModeDialog());
   }
 
-  void _showCurrencyDisplayDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => const CurrencyDisplayDialog(),
-    );
+  void _openCurrencyDisplayPage() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const CurrencyDisplayPage()));
   }
 
   @override
@@ -233,7 +231,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       subtitle: currencyDisplay == .symbol
                           ? 'Symbol ($currencyExample)'
                           : 'Code ($currencyExample)',
-                      onTap: _showCurrencyDisplayDialog,
+                      onTap: _openCurrencyDisplayPage,
                     ),
                   ],
                 ),
